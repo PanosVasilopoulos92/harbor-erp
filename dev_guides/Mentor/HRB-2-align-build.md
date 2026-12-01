@@ -74,7 +74,7 @@ _The complete `pom.xml`, with explanations and what later tickets add, is in `Me
    ```bash
    ./mvnw wrapper:wrapper -Dmaven=3.10.2
    ```
-   On Windows, use `.\mvnw.cmd` in PowerShell or `mvnw.cmd` in cmd.
+   Run every command in Git Bash.
 2. **`pom.xml`:**
    - set `java.version` to 25
    - remove the empty Initializr blocks
@@ -100,7 +100,7 @@ The remote `main` already has at least one commit, probably the README or `.giti
    - Commit message example: `chore(build): align pom and wrapper with pinned stack [HRB-2]`
 
 ## 6. Check your work
-| Check | Command (Git Bash; use `.\mvnw.cmd` in PowerShell) | Expected |
+| Check | Command (bash) | Expected |
 |---|---|---|
 | Maven and Java versions | `./mvnw -v` | `Apache Maven 3.10.2`, Java version 25.x (Temurin). If it shows another JDK, fix `JAVA_HOME`. |
 | Compiler target | `./mvnw help:evaluate -Dexpression=maven.compiler.release -q -DforceStdout` | `25` |

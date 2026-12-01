@@ -7,7 +7,7 @@ _Status: agreed in the BA session on 2026-11-20. v0.4 replaced the `general-mana
 |---|---|
 | Product | Harbor-ERP |
 | Java base package | `org.viators.harbor` (Java package names can't contain hyphens) |
-| Jira project key | `HRB` (for example `feature/HRB-12-create-requisition`) |
+| Jira project key | `HRB` (branches are named after the ticket key, for example `HRB-12`) |
 | GitHub repository, Keycloak realm, Docker Compose project | `harbor-erp` |
 
 ## Vision

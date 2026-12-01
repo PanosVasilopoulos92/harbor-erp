@@ -1,9 +1,9 @@
 # Harbor-ERP: Project progress
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 ## Where we are
-**Current phase:** Epic 0 tickets are written (v0.2: E0-01 to E0-12, 34 SP, two repositories). Next: create them in Jira, then build E0-01 in Mentor mode.
+**Current phase:** Sprint 1 (3 weeks): Epic 0, Foundation. **HRB-2 (E0-01)** is merged into `develop` (PR #1); it's waiting only on the build output to be pasted (see `Mentor/review-2026-12-01-after-HRB-2.md`). **HRB-3 (E0-02)**, Docker Compose with PostgreSQL, is in progress on branch `HRB-3`: the concepts guide (`Mentor/HRB-3-compose-postgres.md`) and, at the user's request, a full step-by-step implementation guide (`Mentor/HRB-3-step-by-step.md`) are written; the user is building the files from them.
 
 ## Milestones
 | # | Milestone | Role | Status | Output |
@@ -16,7 +16,7 @@ _Last updated: 2026-11-30_
 | 6 | Epic 0, Foundation: tickets | BA | ✅ Done (2026-11-30, v0.2) | `BA/epic-0-foundation-tickets.md` (12 tickets, 34 SP) |
 | 7 | Epic 1, Walking skeleton: tickets | BA | ⬜ To do | Tickets in the chat |
 | 8 | Physical schema design and review | Mentor | ⬜ To do | Your design, my review |
-| 9 | Build Epic 0 | Mentor | ⏳ Next (start with E0-01) | Code and reviews |
+| 9 | Build Epic 0 | Mentor | ⏳ In progress (HRB-2 merged 2026-12-01; build output pending) | Code and reviews |
 | 10 | Build Epic 1 | Mentor | ⬜ To do | Code and reviews |
 | 11 | Epics E2 (split award), E3 (tiered approvals), E4 (live rates) | BA + Mentor | ⬜ Later | |
 | 12 | Stretch epics: email, uploads, live updates, reports | BA + Mentor | ⬜ Later | |
@@ -40,20 +40,41 @@ _Last updated: 2026-11-30_
 | 2026-11-30 | The user runs all git and GitHub commands. The GitHub repository already exists. |
 | 2026-11-30 | **Two repositories** instead of a monorepo. `harbor` (`...\java25\harbor`) holds the backend only, with the Maven project at the repository root, plus `compose.yaml`, `infra/` and `dev_guides/`; the whole stack starts from here. `harbor-frontend` (`...\angular-apps\harbor-frontend`) holds the Angular app, with its own GitHub repository and CI; the Playwright tests and the E2E job live there, and the job checks out both repositories. Compose builds the frontend from `FRONTEND_DIR` in `.env` (default `../../angular-apps/harbor-frontend`). |
 | 2026-11-30 | The full project instructions were rewritten for Harbor-ERP and saved as `Tracking/project-instructions.md`, ready to paste into the claude.ai project. |
+| 2026-12-01 | **Branching model:** `develop` is the integration branch and the GitHub default. Ticket branches go into it through squash-merged PRs. At the end of each sprint, a release PR goes from `develop` into `main`, tagged for example `sprint-1`. Both branches are protected. The project instructions and E0-10 and E0-12 are updated. |
+| 2026-12-01 | `CLAUDE.md` added at the root of `harbor`, so Claude Code sessions get the same context as the claude.ai chat. It imports `dev_guides/Tracking/project-instructions.md` and points to `progress.md`; Claude Code doesn't run git and doesn't write code under `src/` unless asked. `dev_guides/` is the single source of truth for both. |
+| 2026-12-01 | **Branch names are the Jira key only**, for example `HRB-3`: no `feature/`, `fix/` or `chore/` prefix and no description. Replaces the `<type>/HRB-n-…` convention. `CLAUDE.md`, the project instructions and the product definition are updated. |
+| 2026-12-01 | **Commit messages and PR titles use `<Jira key>: <message>`**, for example `HRB-12: add create requisition endpoint`. Replaces Conventional Commits. `CLAUDE.md` and the project instructions are updated. |
+| 2026-12-01 | **HRB-3 database decisions:** (1) option A: `POSTGRES_ADMIN_*` is a maintenance-only superuser, and the init script creates the `harbor` and `keycloak` users and databases, each owned by its own user, so neither app connects as a superuser. (2) pgAdmin (`dpage/pgadmin4`) is pinned to its **major version only**; confirm the current major on Docker Hub. (3) Variable names are prefixed per database: `POSTGRES_ADMIN_USER/_PASSWORD`, `HARBOR_DB_NAME/_USER/_PASSWORD`, `KEYCLOAK_DB_NAME/_USER/_PASSWORD`, `PGADMIN_DEFAULT_EMAIL/_PASSWORD`. |
 | 2026-11-30 | NFRs: audit fields plus business histories (no Envers); optimistic locking with the version in the request body (409 Conflict); structured JSON logs with a correlation ID; JaCoCo coverage gate at 80% on service and domain code. |
 
 ## Open items
 - [x] Replace the claude.ai project instructions with `Tracking/project-instructions.md` (done 2026-11-30).
 - [ ] Check the "To check with colleagues" list in the product definition with the purchasing team.
 - [ ] Domain model: confirm the requisition number format, the list of units and the requisition categories against Danaos.
-- [ ] Create the Epic 0 tickets in Jira and replace the E0-xx placeholders with HRB keys.
-- [ ] Create the `harbor-frontend` GitHub repository (needed by E0-08).
+- [ ] Create the Epic 0 tickets in Jira and replace the E0-xx placeholders with HRB keys. So far HRB-2 is E0-01 (assumed; HRB-1 is the epic).
+- [ ] Create the `harbor-frontend` GitHub repository (needed by E0-08), with the same `develop` / `main` setup.
+- [ ] Paste the HRB-2 build outputs for review (`./mvnw -v`, `package`, `dependency:tree`).
+- [ ] GitHub (`harbor`): make `develop` the default branch, and protect `develop` and `main` (PR required, no force push).
+- [ ] Paste the updated `Tracking/project-instructions.md` into the claude.ai project (the Git and CI sections changed for `develop`, and branch names are now the Jira key only).
+- [ ] Commit `CLAUDE.md` (repository root) together with the current `dev_guides/`, for example on `HRB-3` as `HRB-3: add CLAUDE.md and update dev_guides with the branch naming rule`.
 
-## Repository observations (2026-11-20, updated 2026-11-30)
-- A Spring Boot project generated from Spring Initializr is at the **root** of `harbor/`: `pom.xml`, `mvnw`, `src/main/java/org/viators/harbor/HarborApplication.java`, `application.yaml`. There are no commits yet on `main`.
-- It stays at the root, because `harbor` is the backend-only repository. E0-01 aligns `pom.xml` with the pinned versions and removes `HELP.md`.
+## Repository observations (updated 2026-12-01)
+- A Spring Boot project generated from Spring Initializr is at the **root** of `harbor/`. It stays there, because `harbor` is the backend-only repository.
+- **Found on 2026-12-01 (fixed in HRB-2):**
+  - `java.version` is **27**; the pin is 25.
+  - The Maven Wrapper points to Maven **3.10.1**; the pin is 3.10.2.
+  - The only dependencies are `spring-boot-starter` and `-test`.
+  - `.env` isn't gitignored.
+  - The file is `application.yaml` (the convention is `.yml`).
+  - `HELP.md` is still there.
+- **Git (2026-12-01):**
+  - The remote is `harbor-erp` on GitHub.
+  - `main` has two bootstrap commits; the second one already holds the tidied project, pushed directly.
+  - `develop` = `main` plus PR #1 (HRB-2), from a branch named `HRB-2` with the commit message `HRB-2:finish HRB-2 repo tidy-up.`.
+  - Branches are named after the Jira key (`HRB-n`); commit messages and PR titles use `HRB-n: <message>`.
 
 ## Next steps
-1. You: create the Epic 0 tickets in Jira.
-2. Mentor: E0-01, tidying the backend repository and aligning the pinned build.
-3. BA: Epic 1 (Walking skeleton) tickets, any time before Epic 0 finishes.
+1. You: paste the HRB-2 build outputs and answer the three review questions; set up the GitHub branch settings.
+2. You: HRB-3: follow `Mentor/HRB-3-step-by-step.md` (steps 0 to 8), using `Mentor/HRB-3-compose-postgres.md` for the why. Confirm the Postgres 19 data path and the pgAdmin major version on Docker Hub.
+3. Mentor: review the HRB-3 files.
+4. BA: Epic 1 (Walking skeleton) tickets, any time before Epic 0 finishes.

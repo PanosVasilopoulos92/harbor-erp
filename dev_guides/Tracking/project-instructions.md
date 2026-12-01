@@ -198,9 +198,12 @@ README.md
 
 ## Git and GitHub
 - **I run all git and GitHub commands myself.** Tell me what to commit or which branch to create; never run git commands for me.
-- Both repositories are on **GitHub**. In each one, `main` is always releasable and only changes through pull requests.
-- One branch per ticket, in each repository the ticket touches: `feature/<TICKET-KEY>-short-description`. Use `fix/` or `chore/` prefixes where they fit. A ticket that touches both repositories uses the same branch name in both.
-- Use Conventional Commits that reference the ticket key, for example `feat(requisition): add create endpoint [HRB-12]`.
+- Both repositories are on **GitHub** and use the same branching model:
+  - **`develop`** is the integration branch and the GitHub default branch. Every ticket branch starts from `develop` and goes back into it through a pull request (squash merge). The app must still run on `develop` after every merged ticket.
+  - **`main`** holds released states only. At the end of each sprint, a PR from `develop` into `main` makes the release, tagged for example `sprint-1`.
+  - Both branches are protected: changes only through PRs, with green CI and no force pushes.
+- One branch per ticket, in each repository the ticket touches: named after the Jira ticket key only, for example `HRB-3` (no `feature/`, `fix/` or `chore/` prefix and no description). A ticket that touches both repositories uses the same branch name in both.
+- Commit messages use the format `<Jira key>: <message>`: one short sentence in the imperative, for example `HRB-12: add create requisition endpoint`. No Conventional Commits prefix. PR titles follow the same format, because with squash merge the PR title becomes the commit on `develop`.
 - PR descriptions link the Jira ticket and summarise what changed and how it was tested.
 
 ## Code quality and CI
@@ -211,10 +214,10 @@ README.md
 | ESLint + `angular-eslint` + `typescript-eslint` | Angular/TypeScript linting (`ng lint`) | ESLint 10.15.0, angular-eslint 22.8.0, typescript-eslint 8.73.0 |
 | Prettier | Frontend formatting (TS, HTML, SCSS, JSON) | 3.10.1 |
 
-**GitHub Actions** runs on every push and pull request:
+**GitHub Actions** runs on every push and pull request (to `develop` and `main`):
 - **`harbor` → backend job:** `./mvnw spotless:check verify`. That covers unit, slice and integration tests and the JaCoCo gate. Testcontainers works on GitHub-hosted runners.
 - **`harbor-frontend` → frontend job:** `npm ci`, `ng lint`, Prettier check, unit tests and `ng build`.
-- **`harbor-frontend` → E2E job** (on PRs to `main`): check out both repositories, start the stack with Docker Compose from `harbor/`, and run the Playwright tests.
+- **`harbor-frontend` → E2E job** (on PRs to `develop` and `main`): check out both repositories (`harbor` on the same target branch), start the stack with Docker Compose from `harbor/`, and run the Playwright tests.
 - A PR can be merged only when CI is green.
 
 ## Definition of Done
@@ -222,7 +225,7 @@ README.md
 - Service logic has unit tests. Repositories and endpoints have integration tests that use Testcontainers. The JaCoCo gate passes.
 - Angular components and services have unit tests. Critical user flows (login, main create/edit paths) have Playwright end-to-end tests.
 - Any Flyway migration the ticket needs is added.
-- The app runs with `docker compose up --build` from `harbor/`.
+- The app runs with `docker compose up --build` from `harbor/`, on `develop` after the merge.
 - The OpenAPI docs show the new or changed endpoints.
 - The README of each affected repository is updated if setup or configuration changed.
 - Formatting and lint checks pass, and the CI pipeline is green on the PR in every affected repository.

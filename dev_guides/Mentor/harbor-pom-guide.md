@@ -336,7 +336,7 @@ In Boot 4, test support is split per feature: the slice annotations live in thei
 ---
 
 ## 6. Checks
-| Check | Command (PowerShell: `.\mvnw.cmd`) | Expected |
+| Check | Command (bash) | Expected |
 |---|---|---|
 | Maven and JDK | `./mvnw -v` | Maven 3.10.2, Java 25.x |
 | Compile target | `./mvnw help:evaluate -Dexpression=maven.compiler.release -q -DforceStdout` | `25` |
