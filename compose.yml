@@ -1,0 +1,33 @@
+name: harbor-erp
+
+services:
+  postgres:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?POSTGRES_ADMIN_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD must be set in .env}
+      # Keep the admin user on the built-in maintenance database; don't create an extra one.
+      POSTGRES_DB: postgres
+      # Read by infra/postgres/init/01-create-databases.sh.
+      HARBOR_DB_NAME: ${HARBOR_DB_NAME:?HARBOR_DB_NAME must be set in .env}
+      HARBOR_DB_USER: ${HARBOR_DB_USER:?HARBOR_DB_USER must be set in .env}
+      HARBOR_DB_PASSWORD: ${HARBOR_DB_PASSWORD:?HARBOR_DB_PASSWORD must be set in .env}
+      KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME:?KEYCLOAK_DB_NAME must be set in .env}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER:?KEYCLOAK_DB_USER must be set in .env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD must be set in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h localhost forces TCP. During initialization the temporary server listens on the
+      # Unix socket only, so this check can't pass before the init script has finished.
+      # $$ escapes Compose interpolation: the container's shell expands these variables.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U \"$$HARBOR_DB_USER\" -d \"$$HARBOR_DB_NAME\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres-data:

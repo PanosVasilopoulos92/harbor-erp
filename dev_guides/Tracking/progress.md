@@ -3,7 +3,7 @@
 _Last updated: 2026-12-01_
 
 ## Where we are
-**Current phase:** Sprint 1 (3 weeks): Epic 0, Foundation. **HRB-2 (E0-01)** is merged into `develop` (PR #1); it's waiting only on the build output to be pasted (see `Mentor/review-2026-12-01-after-HRB-2.md`). Next up: **HRB-3 (E0-02)**, Docker Compose with PostgreSQL.
+**Current phase:** Sprint 1 (3 weeks): Epic 0, Foundation. **HRB-2 (E0-01)** is merged into `develop` (PR #1); it's waiting only on the build output to be pasted (see `Mentor/review-2026-12-01-after-HRB-2.md`). **HRB-3 (E0-02)**, Docker Compose with PostgreSQL, is in progress on branch `HRB-3`: the concepts guide (`Mentor/HRB-3-compose-postgres.md`) and, at the user's request, a full step-by-step implementation guide (`Mentor/HRB-3-step-by-step.md`) are written; the user is building the files from them.
 
 ## Milestones
 | # | Milestone | Role | Status | Output |
@@ -44,6 +44,7 @@ _Last updated: 2026-12-01_
 | 2026-12-01 | `CLAUDE.md` added at the root of `harbor`, so Claude Code sessions get the same context as the claude.ai chat. It imports `dev_guides/Tracking/project-instructions.md` and points to `progress.md`; Claude Code doesn't run git and doesn't write code under `src/` unless asked. `dev_guides/` is the single source of truth for both. |
 | 2026-12-01 | **Branch names are the Jira key only**, for example `HRB-3`: no `feature/`, `fix/` or `chore/` prefix and no description. Replaces the `<type>/HRB-n-…` convention. `CLAUDE.md`, the project instructions and the product definition are updated. |
 | 2026-12-01 | **Commit messages and PR titles use `<Jira key>: <message>`**, for example `HRB-12: add create requisition endpoint`. Replaces Conventional Commits. `CLAUDE.md` and the project instructions are updated. |
+| 2026-12-01 | **HRB-3 database decisions:** (1) option A: `POSTGRES_ADMIN_*` is a maintenance-only superuser, and the init script creates the `harbor` and `keycloak` users and databases, each owned by its own user, so neither app connects as a superuser. (2) pgAdmin (`dpage/pgadmin4`) is pinned to its **major version only**; confirm the current major on Docker Hub. (3) Variable names are prefixed per database: `POSTGRES_ADMIN_USER/_PASSWORD`, `HARBOR_DB_NAME/_USER/_PASSWORD`, `KEYCLOAK_DB_NAME/_USER/_PASSWORD`, `PGADMIN_DEFAULT_EMAIL/_PASSWORD`. |
 | 2026-11-30 | NFRs: audit fields plus business histories (no Envers); optimistic locking with the version in the request body (409 Conflict); structured JSON logs with a correlation ID; JaCoCo coverage gate at 80% on service and domain code. |
 
 ## Open items
@@ -74,5 +75,6 @@ _Last updated: 2026-12-01_
 
 ## Next steps
 1. You: paste the HRB-2 build outputs and answer the three review questions; set up the GitHub branch settings.
-2. Mentor: HRB-3 (E0-02), Docker Compose with PostgreSQL, on branch `HRB-3` from `develop`.
-3. BA: Epic 1 (Walking skeleton) tickets, any time before Epic 0 finishes.
+2. You: HRB-3: follow `Mentor/HRB-3-step-by-step.md` (steps 0 to 8), using `Mentor/HRB-3-compose-postgres.md` for the why. Confirm the Postgres 19 data path and the pgAdmin major version on Docker Hub.
+3. Mentor: review the HRB-3 files.
+4. BA: Epic 1 (Walking skeleton) tickets, any time before Epic 0 finishes.
