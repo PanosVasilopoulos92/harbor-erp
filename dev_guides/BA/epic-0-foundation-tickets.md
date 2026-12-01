@@ -1,8 +1,10 @@
 # Harbor-ERP: Epic 0, Foundation (tickets)
 
-_BA, 2026-11-30, v0.2. Ticket IDs E0-01 to E0-12 are placeholders: replace them with your Jira keys (`HRB-n`) when you create the tickets. You run all git and GitHub commands yourself; the tickets only say what has to be true._
+_BA, 2026-11-30, v0.3 (2026-12-01). Ticket IDs E0-01 to E0-12 are placeholders: replace them with your Jira keys (`HRB-n`) when you create the tickets. You run all git and GitHub commands yourself; the tickets only say what has to be true._
 
 _v0.2 changes the plan from one monorepo to **two repositories**, as decided on 2026-11-30. It affects E0-01, E0-04, E0-08, E0-09, E0-10 and E0-11, and adds E0-12 (frontend CI and E2E)._
+
+_v0.3 (2026-12-01) adopts the **`develop` / `main` branching model**: ticket PRs go into `develop`, and `main` receives a release PR at the end of each sprint. This updates E0-10 and E0-12._
 
 ---
 
@@ -298,7 +300,7 @@ harbor-frontend/  (frontend — ...\practice-projects\angular-apps\harbor-fronte
 - Given the backend uses Spotless with google-java-format, then `./mvnw spotless:check` fails on unformatted code and `spotless:apply` fixes it.
 - Given JaCoCo is configured, when `./mvnw verify` runs, then the build **fails below 80% line coverage** on service and domain code. Configuration, DTOs and the application class are excluded.
 - Given `harbor/.github/workflows/ci.yml`, then on every push and PR it runs `./mvnw spotless:check verify` on Temurin 25, with a Maven cache, and the Testcontainers integration tests pass on the runner.
-- Given branch protection on `main` in `harbor`, then a PR can't be merged unless the backend job is green.
+- Given branch protection on `develop` and `main` in `harbor`, then a PR can't be merged into either unless the backend job is green.
 
 **Technical notes:**
 - Pin JaCoCo to a release that supports Java 25, and add it to the tech-stack table in the project instructions (an open item in `progress.md`).
@@ -344,15 +346,15 @@ harbor-frontend/  (frontend — ...\practice-projects\angular-apps\harbor-fronte
 
 **Acceptance criteria:**
 - Given `harbor-frontend/.github/workflows/ci.yml`, then on every push and PR the **frontend job** runs `npm ci`, `ng lint`, a Prettier check, `ng test` (headless) and `ng build` on Node 26, with an npm cache.
-- Given a PR to `main`, then an **E2E job**:
-  - checks out `harbor-frontend` and `harbor` side by side
+- Given a PR to `develop` or `main`, then an **E2E job**:
+  - checks out `harbor-frontend` and `harbor` side by side, with `harbor` on the **same branch as the PR's target** (`develop` for ticket PRs, `main` for release PRs)
   - creates `.env` from `harbor/.env.example`, with `FRONTEND_DIR` pointing at the frontend checkout
   - runs `docker compose up --build -d` from `harbor/` and waits until every service is healthy
   - runs the Playwright tests and uploads the Playwright report if they fail
-- Given branch protection on `main` in `harbor-frontend`, then a PR can't be merged unless both jobs are green.
+- Given branch protection on `develop` and `main` in `harbor-frontend`, then a PR can't be merged into either unless both jobs are green.
 
 **Technical notes:**
-- Checking out a second repository in GitHub Actions: look at `actions/checkout` with `repository` and `path`. If `harbor` is private, the default token can't read it. You'll need a token with read access, stored as a secret.
+- Checking out a second repository in GitHub Actions: look at `actions/checkout` with `repository`, `ref` and `path`. The PR's target branch is available as `github.base_ref`. If `harbor` is private, the default token can't read it. You'll need a token with read access, stored as a secret.
 - **Trade-off to be aware of:** a backend PR can break the E2E flow without anything noticing until the next frontend PR. A scheduled (nightly) run of the E2E job reduces that gap. It's optional here.
 
 **Estimate:** 3 SP. **Dependencies:** E0-09, E0-10
